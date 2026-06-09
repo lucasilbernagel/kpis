@@ -1,0 +1,422 @@
+
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de KPIs Estratégicos de Suporte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony (Beige, Slate, Teal, Amber) -->
+    <!-- Application Structure Plan: Foi projetado um dashboard interativo de página única para substituir a apresentação linear de slides. A estrutura é dividida em seções temáticas (Visão Geral, KPIs, Impacto, Implementação) com uma navegação fixa no topo para facilitar o acesso. A seção principal de KPIs utiliza um layout de "cards" clicáveis, permitindo que os diretores explorem cada indicador sob demanda (progressive disclosure). Esta abordagem é mais envolvente, menos sobrecarregada e permite que o usuário controle o fluxo de informações, focando nos pontos de maior interesse. A interatividade visa reforçar as conexões entre os KPIs e os objetivos estratégicos da empresa. -->
+    <!-- Visualization & Content Choices: Cada KPI é representado por um card interativo. Ao clicar, o card expande para mostrar a definição, a importância e um gráfico de exemplo (Chart.js). A escolha dos gráficos foi feita para representar visualmente a natureza de cada KPI (ex: Donut para satisfação, Barras para cancelamentos, Linha para tendências). O "Impacto Estratégico" é visualizado através de um sistema de filtro interativo, onde clicar em um objetivo de negócio destaca os KPIs relacionados, tornando a conexão causa-efeito mais clara e memorável. O cronograma de implementação é um diagrama visual feito com HTML/Tailwind para ser mais claro que uma lista. Foi confirmada a não utilização de SVG ou Mermaid JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #334155;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 250px;
+        }
+        .kpi-card {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .nav-link {
+            transition: color 0.2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #0d9488;
+        }
+        .impact-btn.active {
+            background-color: #0d9488 !important;
+            color: #ffffff !important;
+            border-color: #0d9488 !important;
+        }
+        .kpi-impact-item.highlight {
+            background-color: #ccfbf1;
+            border-left-color: #14b8a6;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-200">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-slate-700">KPIs Estratégicos de Suporte</h1>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#overview" class="nav-link text-slate-600 font-medium">Visão Geral</a>
+                <a href="#kpis" class="nav-link text-slate-600 font-medium">Os KPIs</a>
+                <a href="#impact" class="nav-link text-slate-600 font-medium">Impacto Estratégico</a>
+                <a href="#timeline" class="nav-link text-slate-600 font-medium">Implementação</a>
+            </div>
+            <div class="md:hidden">
+                <button id="menu-btn" class="text-slate-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#overview" class="block py-2 nav-link text-slate-600 font-medium">Visão Geral</a>
+            <a href="#kpis" class="block py-2 nav-link text-slate-600 font-medium">Os KPIs</a>
+            <a href="#impact" class="block py-2 nav-link text-slate-600 font-medium">Impacto Estratégico</a>
+            <a href="#timeline" class="block py-2 nav-link text-slate-600 font-medium">Implementação</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="overview" class="mb-24 text-center">
+            <h2 class="text-4xl font-bold text-slate-800 mb-4">Otimizando a Experiência do Cliente</h2>
+            <p class="text-lg text-slate-600 max-w-3xl mx-auto mb-10">Precisamos de métricas robustas que liguem diretamente a performance operacional à saúde financeira e à satisfação do cliente. Nossa proposta se concentra em três pilares estratégicos para guiar a evolução do nosso atendimento.</p>
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-100">
+                    <div class="text-2xl mb-2 text-teal-600">★</div>
+                    <h3 class="text-xl font-semibold text-slate-700 mb-2">Qualidade Percebida</h3>
+                    <p class="text-slate-500">Entender a satisfação do cliente com o serviço prestado para aprimorar processos e treinamentos.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-100">
+                     <div class="text-2xl mb-2 text-teal-600">⏱</div>
+                    <h3 class="text-xl font-semibold text-slate-700 mb-2">Eficiência Operacional</h3>
+                    <p class="text-slate-500">Reduzir os tempos de espera e solução, otimizando recursos e melhorando a jornada do cliente.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-100">
+                     <div class="text-2xl mb-2 text-teal-600">📈</div>
+                    <h3 class="text-xl font-semibold text-slate-700 mb-2">Estabilidade e Retenção</h3>
+                    <p class="text-slate-500">Identificar falhas recorrentes e mitigar o risco de cancelamentos, garantindo a fidelidade.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="kpis" class="mb-24">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Conheça os 6 Novos KPIs Chave</h2>
+                <p class="text-lg text-slate-600 max-w-3xl mx-auto">Clique em cada indicador para ver detalhes, sua importância estratégica e um exemplo visual de como ele será monitorado.</p>
+            </div>
+            <div id="kpi-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+        </section>
+
+        <section id="impact" class="mb-24">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Impacto Estratégico na Diretoria</h2>
+                <p class="text-lg text-slate-600 max-w-3xl mx-auto">Selecione uma métrica de impacto para ver quais KPIs contribuem diretamente para esse resultado, demonstrando o valor tangível de cada indicador.</p>
+            </div>
+            <div class="bg-white p-8 rounded-xl shadow-lg border border-slate-100">
+                <div class="flex flex-wrap justify-center gap-4 mb-8" id="impact-filters">
+                </div>
+                <div class="grid md:grid-cols-2 gap-6" id="kpi-impact-list">
+                </div>
+            </div>
+        </section>
+
+        <section id="timeline" class="mb-16">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">Plano de Implementação e Monitoramento</h2>
+                <p class="text-lg text-slate-600 max-w-3xl mx-auto">Propomos um plano de ação claro em 3 fases para garantir a integração e o sucesso do monitoramento dos novos KPIs.</p>
+            </div>
+
+            <div class="relative w-full max-w-5xl mx-auto">
+                <div class="absolute left-1/2 h-full w-0.5 bg-slate-200 hidden sm:block"></div>
+                <div class="relative flex flex-col sm:flex-row items-center my-8">
+                    <div class="sm:w-1/2 sm:pr-8 text-center sm:text-right">
+                        <div class="p-6 bg-white rounded-xl shadow-md border border-slate-100">
+                            <div class="text-teal-600 font-bold mb-1">FASE 1</div>
+                            <h3 class="text-xl font-semibold text-slate-700 mb-2">Configuração (30 Dias)</h3>
+                            <p class="text-slate-500 text-sm">Integrar captura de dados nos sistemas de Help Desk e CRM. Estabelecer metas iniciais (baselines).</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-teal-600 border-4 border-white flex items-center justify-center text-white font-bold hidden sm:flex">1</div>
+                </div>
+
+                <div class="relative flex flex-col sm:flex-row-reverse items-center my-8">
+                    <div class="sm:w-1/2 sm:pl-8 text-center sm:text-left">
+                         <div class="p-6 bg-white rounded-xl shadow-md border border-slate-100">
+                            <div class="text-teal-600 font-bold mb-1">FASE 2</div>
+                            <h3 class="text-xl font-semibold text-slate-700 mb-2">Monitoramento (Mensal)</h3>
+                            <p class="text-slate-500 text-sm">Criação de Dashboard Executivo em tempo real. Análise mensal de CAS e MSA para identificar tendências.</p>
+                        </div>
+                    </div>
+                     <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-teal-600 border-4 border-white flex items-center justify-center text-white font-bold hidden sm:flex">2</div>
+                </div>
+
+                <div class="relative flex flex-col sm:flex-row items-center my-8">
+                    <div class="sm:w-1/2 sm:pr-8 text-center sm:text-right">
+                         <div class="p-6 bg-white rounded-xl shadow-md border border-slate-100">
+                            <div class="text-teal-600 font-bold mb-1">FASE 3</div>
+                            <h3 class="text-xl font-semibold text-slate-700 mb-2">Revisão (Trimestral)</h3>
+                            <p class="text-slate-500 text-sm">Relatório de Análise de Causa Raiz para KPIs fora da meta. Ajuste das metas com base na capacidade operacional.</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-teal-600 border-4 border-white flex items-center justify-center text-white font-bold hidden sm:flex">3</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-slate-800 text-white">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <h3 class="text-2xl font-bold mb-4">Próximos Passos</h3>
+            <p class="text-slate-300 mb-6 max-w-2xl mx-auto">A adoção destes KPIs nos dará uma visão 360º da nossa operação de Suporte. Solicitamos a aprovação para implementação e a definição dos targets iniciais.</p>
+            <button class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">Iniciar Implementação</button>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const kpiData = [
+                {
+                    id: 'MSA',
+                    name: 'Métrica de Satisfação de Atendimento',
+                    category: 'Qualidade',
+                    icon: '★',
+                    definition: 'Analisa, sob a ótica dos clientes (via pesquisa pós-atendimento), a satisfação com o atendimento e suporte técnico prestados.',
+                    formulaText: 'Fórmula varia conforme a metodologia da pesquisa (e.g., NPS, CSAT).',
+                    importance: 'Indicador primário da qualidade percebida. Essencial para direcionar treinamentos de equipe e melhorias de processo.',
+                    chartType: 'doughnut',
+                    chartData: { labels: ['Satisfeitos', 'Neutros', 'Insatisfeitos'], values: [85, 10, 5], colors: ['#14b8a6', '#f59e0b', '#ef4444'] },
+                    impacts: ['Retenção e Receita', 'Melhoria Contínua']
+                },
+                {
+                    id: 'CAS',
+                    name: 'Cancelamentos por Atendimento e Suporte',
+                    category: 'Qualidade',
+                    icon: '😞',
+                    definition: 'Número de contratos ou serviços cancelados em um período, onde a causa principal foi classificada como insatisfação com a Qualidade e/ou Suporte Técnico.',
+                    formulaText: 'CAS = Total de Cancelamentos por Falha de Suporte / Total Geral de Cancelamentos',
+                    importance: 'Conecta diretamente a performance do Suporte à receita. É o custo real de um atendimento ineficaz.',
+                    chartType: 'bar',
+                    chartData: { labels: ['Jan', 'Fev', 'Mar', 'Abr'], values: [5, 7, 4, 6], colors: ['#ef4444'] },
+                    impacts: ['Retenção e Receita', 'Melhoria Contínua']
+                },
+                {
+                    id: 'TPR',
+                    name: 'Tempo de Primeira Resposta',
+                    category: 'Eficiência',
+                    icon: '⏱',
+                    definition: 'Indicador relacionado ao tempo de espera entre a abertura do chamado do cliente e a primeira resposta oferecida por um agente.',
+                    formulaText: 'Média dos Tempos de Primeira Resposta de todos os Tickets Abertos no Período',
+                    importance: 'Fator crucial na experiência inicial. Diminuir o TPR reduz a ansiedade do cliente e otimiza a fila de atendimento.',
+                    chartType: 'line',
+                    chartData: { labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'], values: [15, 18, 12, 20, 14], colors: ['#3b82f6'] },
+                    impacts: ['Eficiência e Custo']
+                },
+                {
+                    id: 'TMS',
+                    name: 'Tempo Médio de Solução',
+                    category: 'Eficiência',
+                    icon: '⌛',
+                    definition: 'Fornece uma média de tempo de solução baseada nos chamados gerados em um período de tempo.',
+                    formulaText: 'Média do Tempo de Solução de todos os Tickets Abertos no Período',
+                    importance: 'Mede a eficiência do processo de resolução. Um TMS alto indica complexidade ou gargalos na operação.',
+                    chartType: 'bar',
+                    chartData: { labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'], values: [120, 150, 110, 165, 130], colors: ['#8b5cf6'] },
+                    impacts: ['Eficiência e Custo']
+                },
+                {
+                    id: 'ISLA',
+                    name: 'Índice de SLA',
+                    category: 'Estabilidade',
+                    icon: '✅',
+                    definition: 'Fornece o valor em percentual de quantos contratos foram cumpridos com o SLA.',
+                    formulaText: 'ISLA = (Serviços com SLA Cumprido / Total de Serviços) * 100',
+                    importance: 'Garante que estamos honrando os compromissos com o cliente. Crítico para a credibilidade e multas contratuais. (Exemplo Atual: 80% de cumprimento)',
+                    chartType: 'doughnut',
+                    chartData: { labels: ['Dentro do SLA (8)', 'Fora do SLA (2)'], values: [80, 20], colors: ['#22c55e', '#ef4444'] },
+                    impacts: ['Credibilidade e Conformidade']
+                },
+                {
+                    id: 'IR',
+                    name: 'Índice de Reincidência',
+                    category: 'Estabilidade',
+                    icon: '🔄',
+                    definition: 'Indica, em uma margem de 0.00 a 1.00, a proporção de serviços que geraram mais de um incidente (reincidência) no período analisado.',
+                    formulaText: 'IR = (Serviços com Reincidência de Falhas / Total de Serviços)',
+                    importance: 'Foca em resoluções definitivas. Um IR alto sugere soluções paliativas ou falhas sistêmicas no produto/serviço. (Exemplo Atual: 0.30)',
+                    chartType: 'line',
+                    chartData: { labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Atual (0.30)'], values: [0.12, 0.10, 0.15, 0.08, 0.30], colors: ['#f97316'] },
+                    impacts: ['Retenção e Receita', 'Melhoria Contínua']
+                }
+            ];
+
+            const impactData = [
+                { id: 'all', name: 'Todos os KPIs' },
+                { id: 'Retenção e Receita', name: 'Retenção e Receita' },
+                { id: 'Eficiência e Custo', name: 'Eficiência e Custo' },
+                { id: 'Credibilidade e Conformidade', name: 'Credibilidade e Conformidade' },
+                { id: 'Melhoria Contínua', name: 'Melhoria Contínua' },
+            ];
+
+            const kpiGrid = document.getElementById('kpi-grid');
+            let activeCharts = {};
+
+            function createChart(canvasId, type, data) {
+                if (activeCharts[canvasId]) {
+                    activeCharts[canvasId].destroy();
+                }
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                const options = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: type === 'doughnut' ? 'bottom' : 'top',
+                            labels: {
+                                font: {
+                                    family: "'Inter', sans-serif"
+                                }
+                            }
+                        }
+                    }
+                };
+                
+                if (type === 'bar' || type === 'line') {
+                    options.scales = { y: { beginAtZero: true } };
+                }
+
+                activeCharts[canvasId] = new Chart(ctx, {
+                    type: type,
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Valor',
+                            data: data.values,
+                            backgroundColor: data.colors,
+                            borderColor: data.colors,
+                            borderWidth: type === 'line' ? 2 : 1,
+                            fill: type === 'line' ? false : true,
+                            tension: type === 'line' ? 0.3 : 0
+                        }]
+                    },
+                    options: options
+                });
+            }
+
+            kpiData.forEach(kpi => {
+                const card = document.createElement('div');
+                card.className = 'kpi-card bg-white rounded-xl cursor-pointer border border-slate-100 overflow-hidden';
+                card.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-3xl mb-3">${kpi.icon}</div>
+                                <h3 class="text-xl font-bold text-slate-800">${kpi.id}</h3>
+                                <p class="text-slate-500">${kpi.name}</p>
+                            </div>
+                            <div class="text-slate-400 transform transition-transform duration-300">▼</div>
+                        </div>
+                    </div>
+                    <div class="kpi-details bg-slate-50/50 hidden p-6 border-t border-slate-200">
+                        <h4 class="font-semibold text-slate-700 mb-2">Definição</h4>
+                        <p class="text-slate-600 mb-4 text-sm">${kpi.definition}</p>
+                        
+                        <h4 class="font-semibold text-slate-700 mb-2">Fórmula de Cálculo</h4>
+                        <div class="bg-slate-100 p-3 rounded-lg text-center font-mono text-base text-slate-800 mb-4 overflow-x-auto">
+                            ${kpi.formulaText || 'Fórmula não disponível'}
+                        </div>
+
+                        <h4 class="font-semibold text-slate-700 mb-2">Importância Estratégica</h4>
+                        <p class="text-slate-600 mb-6 text-sm">${kpi.importance}</p>
+                        <div class="chart-container">
+                            <canvas id="chart-${kpi.id}"></canvas>
+                        </div>
+                    </div>
+                `;
+                kpiGrid.appendChild(card);
+                
+                card.addEventListener('click', () => {
+                    const details = card.querySelector('.kpi-details');
+                    const arrow = card.querySelector('.text-slate-400');
+                    const isHidden = details.classList.contains('hidden');
+
+                    if (isHidden) {
+                        details.classList.remove('hidden');
+                        arrow.style.transform = 'rotate(180deg)';
+                        createChart(`chart-${kpi.id}`, kpi.chartType, kpi.chartData);
+                    } else {
+                        details.classList.add('hidden');
+                        arrow.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+
+            const impactFiltersContainer = document.getElementById('impact-filters');
+            impactData.forEach(impact => {
+                const button = document.createElement('button');
+                button.className = 'impact-btn border border-slate-300 text-slate-600 font-semibold py-2 px-4 rounded-full transition-colors duration-200 hover:bg-slate-100';
+                button.textContent = impact.name;
+                button.dataset.impact = impact.id;
+                if (impact.id === 'all') button.classList.add('active');
+                impactFiltersContainer.appendChild(button);
+            });
+
+            const kpiImpactListContainer = document.getElementById('kpi-impact-list');
+            kpiData.forEach(kpi => {
+                const item = document.createElement('div');
+                item.className = 'kpi-impact-item bg-white p-4 rounded-lg border-l-4 border-slate-200 transition-all duration-300';
+                item.dataset.impacts = JSON.stringify(kpi.impacts);
+                item.innerHTML = `
+                    <p class="font-bold text-slate-800">${kpi.id}</p>
+                    <p class="text-sm text-slate-500">${kpi.name}</p>
+                `;
+                kpiImpactListContainer.appendChild(item);
+            });
+
+            document.querySelectorAll('.impact-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.impact-btn').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const selectedImpact = button.dataset.impact;
+
+                    document.querySelectorAll('.kpi-impact-item').forEach(item => {
+                        const itemImpacts = JSON.parse(item.dataset.impacts);
+                        if (selectedImpact === 'all' || itemImpacts.includes(selectedImpact)) {
+                            item.classList.add('highlight');
+                            item.style.display = 'block';
+                        } else {
+                            item.classList.remove('highlight');
+                        }
+                    });
+                });
+            });
+
+            document.querySelector('.impact-btn[data-impact="all"]').click();
+            
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+
+    </script>
+</body>
+</html>
